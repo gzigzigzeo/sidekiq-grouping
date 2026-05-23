@@ -2,7 +2,7 @@
 
 require "active_support"
 require "active_support/core_ext/string"
-require "active_support/configurable"
+require "active_support/ordered_options"
 require "active_support/core_ext/numeric/time"
 require "sidekiq"
 require "sidekiq/grouping/version"
@@ -55,6 +55,8 @@ Sidekiq.configure_server do |config|
   config.client_middleware do |chain|
     chain.add Sidekiq::Grouping::Middleware
   end
-end
 
-Sidekiq::Grouping.start! if Sidekiq.server?
+  config.on(:startup) do
+    Sidekiq::Grouping.start!
+  end
+end

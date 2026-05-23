@@ -14,10 +14,11 @@ module Sidekiq
               locals: { view_path: VIEWS }
         end
 
-        app.post "/grouping/:name/delete" do
+        app.delete "/grouping/:name64" do
+          name = Base64.decode64(route_params("name64"))
           worker_class, queue =
             Sidekiq::Grouping::Batch.extract_worker_klass_and_queue(
-              params["name"]
+              name
             )
           batch = Sidekiq::Grouping::Batch.new(worker_class, queue)
           batch.delete
@@ -28,5 +29,17 @@ module Sidekiq
   end
 end
 
-Sidekiq::Web.register(Sidekiq::Grouping::Web)
-Sidekiq::Web.tabs["Grouping"] = "grouping"
+args = {
+  name: "grouping",
+  tab: ["Grouping"],
+  index: ["grouping"],
+  root_dir: File.dirname(__FILE__)
+}
+
+if Gem::Version.new(Sidekiq::VERSION) >= Gem::Version.new("8.0.0")
+  Sidekiq::Web.configure do |cfg|
+    cfg.register(Sidekiq::Grouping::Web, **args)
+  end
+else
+  Sidekiq::Web.register(Sidekiq::Grouping::Web, **args)
+end
