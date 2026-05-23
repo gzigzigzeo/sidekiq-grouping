@@ -15,7 +15,7 @@ module Sidekiq
         end
 
         app.delete "/grouping/:name64" do
-          name = Base64.decode64(route_params('name64'))
+          name = Base64.decode64(route_params("name64"))
           worker_class, queue =
             Sidekiq::Grouping::Batch.extract_worker_klass_and_queue(
               name
